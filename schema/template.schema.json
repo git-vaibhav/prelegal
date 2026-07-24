@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prelegal.dev/schema/template.schema.json",
+  "title": "prelegal Legal Document Template Manifest",
+  "description": "The data model every prelegal template manifest (template.yaml) must follow. Separates the fixed legal text (locked clause files) from the parts that change per user (fields + option-driven conditionals).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "title",
+    "document_type",
+    "version",
+    "language",
+    "source",
+    "license",
+    "field_groups",
+    "fields",
+    "sections"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "Unique template id; conventionally {document-type}-{source}-v{n}."
+    },
+    "title": { "type": "string", "description": "Human title of the document." },
+    "document_type": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(_[a-z0-9]+)*$",
+      "description": "Machine document type, e.g. mutual_nda."
+    },
+    "version": {
+      "type": "string",
+      "description": "Pinned to the source legal version. Never mutated in place."
+    },
+    "language": { "type": "string", "description": "BCP-47 language tag, e.g. en." },
+    "jurisdiction": { "type": "string", "description": "Legal scope, e.g. US." },
+    "description": { "type": "string", "description": "One-line human summary." },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "url", "version", "retrieved"],
+      "description": "Provenance back to the upstream document.",
+      "properties": {
+        "name": { "type": "string" },
+        "url": { "type": "string", "format": "uri" },
+        "version": { "type": "string" },
+        "retrieved": { "type": "string", "format": "date" }
+      }
+    },
+    "license": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "attribution", "url"],
+      "description": "License under which the source text is redistributed and modified.",
+      "properties": {
+        "id": { "type": "string", "description": "SPDX id, e.g. CC-BY-4.0." },
+        "attribution": { "type": "string" },
+        "url": { "type": "string", "format": "uri" }
+      }
+    },
+    "defined_terms": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Glossary terms the clauses capitalize (e.g. Confidential Information)."
+    },
+    "field_groups": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string" },
+      "description": "Ordered logical groups the blanks are bucketed into (Parties, Term, ...)."
+    },
+    "fields": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/field" },
+      "description": "The blanks and checkboxes the system can set for the user."
+    },
+    "sections": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/section" },
+      "description": "Ordered clause references that make up the document."
+    }
+  },
+  "$defs": {
+    "editability": {
+      "description": "How much the assembly step may touch this field/section (the modifiability map).",
+      "enum": ["field", "option", "locked", "free"]
+    },
+    "field": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "label", "type", "required", "group", "editability"],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(_[a-z0-9]+)*$",
+          "description": "snake_case, unique; also the placeholder token used in clauses as {{key}}."
+        },
+        "label": { "type": "string", "description": "Human-facing label." },
+        "type": {
+          "enum": ["text", "multiline", "date", "integer", "select", "boolean", "party", "address"]
+        },
+        "required": { "type": "boolean" },
+        "group": { "type": "string", "description": "Which field_group this belongs to." },
+        "help": { "type": "string" },
+        "example": {},
+        "default": {},
+        "options": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/option" },
+          "description": "For select: the pre-approved choices."
+        },
+        "validation": { "$ref": "#/$defs/validation" },
+        "reveal_when": {
+          "type": "string",
+          "description": "Conditional visibility, e.g. \"mnda_term == expires_after\"."
+        },
+        "editability": { "$ref": "#/$defs/editability" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "select" } } },
+          "then": { "required": ["options"] }
+        }
+      ]
+    },
+    "option": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "label"],
+      "properties": {
+        "value": { "type": "string" },
+        "label": { "type": "string" },
+        "reveals": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Field keys made visible/required when this option is chosen."
+        }
+      }
+    },
+    "validation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "pattern": { "type": "string" },
+        "min": { "type": "number" },
+        "max": { "type": "number" },
+        "min_length": { "type": "integer", "minimum": 0 },
+        "max_length": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "section": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file", "editability"],
+      "properties": {
+        "file": {
+          "type": "string",
+          "description": "Path to the clause Markdown file, relative to the manifest."
+        },
+        "title": { "type": "string" },
+        "editability": { "$ref": "#/$defs/editability" },
+        "fields": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Field keys this section references (traceability for the modifiability map)."
+        },
+        "condition": {
+          "type": "string",
+          "description": "Optional expression gating whether the whole section is included."
+        }
+      }
+    }
+  }
+}

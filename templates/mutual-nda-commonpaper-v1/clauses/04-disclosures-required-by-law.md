@@ -1,0 +1,4 @@
+<!-- Verbatim Common Paper Standard Terms §4 (CC BY 4.0). -->
+### 4. Disclosures Required by Law
+
+The Receiving Party may disclose Confidential Information to the extent required by law, regulation or regulatory authority, subpoena or court order, provided (to the extent legally permitted) it provides the Disclosing Party reasonable advance notice of the required disclosure and reasonably cooperates, at the Disclosing Party’s expense, with the Disclosing Party’s efforts to obtain confidential treatment for the Confidential Information.
