@@ -1,0 +1,20 @@
+{
+  "purpose": "Evaluating a potential software procurement relationship",
+  "effective_date": "2026-08-01",
+  "mnda_term": "expires_after",
+  "mnda_term_years": 2,
+  "term_of_confidentiality": "years",
+  "confidentiality_years": 3,
+  "governing_law_state": "Delaware",
+  "jurisdiction_city_county": "Wilmington, New Castle County",
+  "jurisdiction_state": "Delaware",
+  "mnda_modifications": "",
+  "party1_company": "Acme Corp.",
+  "party1_signatory_name": "Dana Lee",
+  "party1_signatory_title": "General Counsel",
+  "party1_notice": "legal@acme.example",
+  "party2_company": "Beta LLC",
+  "party2_signatory_name": "Sam Rivera",
+  "party2_signatory_title": "COO",
+  "party2_notice": "contracts@beta.example"
+}

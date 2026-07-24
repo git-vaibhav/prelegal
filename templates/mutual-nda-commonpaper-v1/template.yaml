@@ -1,0 +1,316 @@
+# Mutual NDA template manifest — validates against ../../schema/template.schema.json
+# Curated from Common Paper's Mutual NDA (Version 1.0, CC BY 4.0). See LICENSE.md.
+id: mutual-nda-commonpaper-v1
+title: "Mutual Non-Disclosure Agreement"
+document_type: mutual_nda
+version: "1.0"
+language: en
+jurisdiction: US
+description: "Standardized mutual NDA; fixed Standard Terms plus a fillable Cover Page."
+
+source:
+  name: "Common Paper — Mutual NDA"
+  url: "https://github.com/CommonPaper/Mutual-NDA"
+  version: "1.0"
+  retrieved: "2026-07-24"
+
+license:
+  id: "CC-BY-4.0"
+  attribution: "Based on Common Paper Standard MNDA, used under CC BY 4.0."
+  url: "https://creativecommons.org/licenses/by/4.0/"
+
+defined_terms:
+  - Confidential Information
+  - Disclosing Party
+  - Receiving Party
+  - MNDA
+  - Cover Page
+  - Purpose
+
+field_groups: [Purpose, Term, "Governing Law", Parties, Modifications]
+
+fields:
+  # --- Purpose -------------------------------------------------------------
+  - key: purpose
+    label: "Purpose"
+    type: multiline
+    required: true
+    group: Purpose
+    editability: field
+    help: "How Confidential Information may be used."
+    example: "Evaluating whether to enter into a business relationship with the other party."
+
+  # --- Term ----------------------------------------------------------------
+  - key: effective_date
+    label: "Effective Date"
+    type: date
+    required: true
+    group: Term
+    editability: field
+    help: "The date the MNDA takes effect."
+
+  - key: mnda_term
+    label: "MNDA Term"
+    type: select
+    required: true
+    group: Term
+    editability: option
+    help: "The length of this MNDA."
+    options:
+      - value: expires_after
+        label: "Expires a set number of years after the Effective Date"
+        reveals: [mnda_term_years]
+      - value: until_terminated
+        label: "Continues until terminated in accordance with the terms of the MNDA"
+
+  - key: mnda_term_years
+    label: "MNDA term (years)"
+    type: integer
+    required: false            # required only when revealed
+    group: Term
+    editability: field
+    reveal_when: "mnda_term == expires_after"
+    validation: { min: 1 }
+
+  - key: term_of_confidentiality
+    label: "Term of Confidentiality"
+    type: select
+    required: true
+    group: Term
+    editability: option
+    help: "How long Confidential Information is protected."
+    options:
+      - value: years
+        label: "A set number of years after the Effective Date, with a trade-secret exception"
+        reveals: [confidentiality_years]
+      - value: perpetuity
+        label: "In perpetuity"
+
+  - key: confidentiality_years
+    label: "Confidentiality period (years)"
+    type: integer
+    required: false            # required only when revealed
+    group: Term
+    editability: field
+    reveal_when: "term_of_confidentiality == years"
+    validation: { min: 1 }
+
+  # --- Governing Law -------------------------------------------------------
+  - key: governing_law_state
+    label: "Governing Law (state)"
+    type: select
+    required: true
+    group: "Governing Law"
+    editability: field
+    help: "The US state whose laws govern this MNDA."
+    options: &us_states
+      - { value: Alabama, label: Alabama }
+      - { value: Alaska, label: Alaska }
+      - { value: Arizona, label: Arizona }
+      - { value: Arkansas, label: Arkansas }
+      - { value: California, label: California }
+      - { value: Colorado, label: Colorado }
+      - { value: Connecticut, label: Connecticut }
+      - { value: Delaware, label: Delaware }
+      - { value: "District of Columbia", label: "District of Columbia" }
+      - { value: Florida, label: Florida }
+      - { value: Georgia, label: Georgia }
+      - { value: Hawaii, label: Hawaii }
+      - { value: Idaho, label: Idaho }
+      - { value: Illinois, label: Illinois }
+      - { value: Indiana, label: Indiana }
+      - { value: Iowa, label: Iowa }
+      - { value: Kansas, label: Kansas }
+      - { value: Kentucky, label: Kentucky }
+      - { value: Louisiana, label: Louisiana }
+      - { value: Maine, label: Maine }
+      - { value: Maryland, label: Maryland }
+      - { value: Massachusetts, label: Massachusetts }
+      - { value: Michigan, label: Michigan }
+      - { value: Minnesota, label: Minnesota }
+      - { value: Mississippi, label: Mississippi }
+      - { value: Missouri, label: Missouri }
+      - { value: Montana, label: Montana }
+      - { value: Nebraska, label: Nebraska }
+      - { value: Nevada, label: Nevada }
+      - { value: "New Hampshire", label: "New Hampshire" }
+      - { value: "New Jersey", label: "New Jersey" }
+      - { value: "New Mexico", label: "New Mexico" }
+      - { value: "New York", label: "New York" }
+      - { value: "North Carolina", label: "North Carolina" }
+      - { value: "North Dakota", label: "North Dakota" }
+      - { value: Ohio, label: Ohio }
+      - { value: Oklahoma, label: Oklahoma }
+      - { value: Oregon, label: Oregon }
+      - { value: Pennsylvania, label: Pennsylvania }
+      - { value: "Rhode Island", label: "Rhode Island" }
+      - { value: "South Carolina", label: "South Carolina" }
+      - { value: "South Dakota", label: "South Dakota" }
+      - { value: Tennessee, label: Tennessee }
+      - { value: Texas, label: Texas }
+      - { value: Utah, label: Utah }
+      - { value: Vermont, label: Vermont }
+      - { value: Virginia, label: Virginia }
+      - { value: Washington, label: Washington }
+      - { value: "West Virginia", label: "West Virginia" }
+      - { value: Wisconsin, label: Wisconsin }
+      - { value: Wyoming, label: Wyoming }
+
+  - key: jurisdiction_city_county
+    label: "Jurisdiction (city / county)"
+    type: text
+    required: true
+    group: "Governing Law"
+    editability: field
+    help: "City or county whose courts have jurisdiction."
+    example: "Wilmington, New Castle County"
+
+  - key: jurisdiction_state
+    label: "Jurisdiction (state)"
+    type: select
+    required: true
+    group: "Governing Law"
+    editability: field
+    help: "State whose courts have jurisdiction."
+    options: *us_states
+
+  # --- Modifications -------------------------------------------------------
+  - key: mnda_modifications
+    label: "MNDA Modifications"
+    type: multiline
+    required: false
+    group: Modifications
+    editability: free
+    help: "List any modifications to the MNDA. Free rider text, flagged for human/legal review."
+
+  # --- Parties -------------------------------------------------------------
+  - key: party1_company
+    label: "Party 1 — Company name"
+    type: text
+    required: true
+    group: Parties
+    editability: field
+  - key: party1_signatory_name
+    label: "Party 1 — Signatory name"
+    type: text
+    required: true
+    group: Parties
+    editability: field
+  - key: party1_signatory_title
+    label: "Party 1 — Title"
+    type: text
+    required: true
+    group: Parties
+    editability: field
+  - key: party1_notice
+    label: "Party 1 — Notice address (email or postal)"
+    type: text
+    required: true
+    group: Parties
+    editability: field
+    help: "Use either email or postal address."
+  - key: party1_sign_date
+    label: "Party 1 — Date signed"
+    type: date
+    required: false
+    group: Parties
+    editability: field
+
+  - key: party2_company
+    label: "Party 2 — Company name"
+    type: text
+    required: true
+    group: Parties
+    editability: field
+  - key: party2_signatory_name
+    label: "Party 2 — Signatory name"
+    type: text
+    required: true
+    group: Parties
+    editability: field
+  - key: party2_signatory_title
+    label: "Party 2 — Title"
+    type: text
+    required: true
+    group: Parties
+    editability: field
+  - key: party2_notice
+    label: "Party 2 — Notice address (email or postal)"
+    type: text
+    required: true
+    group: Parties
+    editability: field
+    help: "Use either email or postal address."
+  - key: party2_sign_date
+    label: "Party 2 — Date signed"
+    type: date
+    required: false
+    group: Parties
+    editability: field
+
+# Ordered clause references. The two option-driven conditionals (MNDA Term and
+# Term of Confidentiality) live in the Cover Page clause, because that is where
+# Common Paper's *verbatim* option language sits (the Standard Terms merely
+# reference those Cover Page values as defined terms). See schema/README.md.
+sections:
+  - file: clauses/00-cover-page.md
+    title: "Cover Page"
+    editability: field
+    fields:
+      - purpose
+      - effective_date
+      - mnda_term
+      - mnda_term_years
+      - term_of_confidentiality
+      - confidentiality_years
+      - governing_law_state
+      - jurisdiction_city_county
+      - jurisdiction_state
+      - mnda_modifications
+      - party1_company
+      - party1_signatory_name
+      - party1_signatory_title
+      - party1_notice
+      - party1_sign_date
+      - party2_company
+      - party2_signatory_name
+      - party2_signatory_title
+      - party2_notice
+      - party2_sign_date
+  - file: clauses/01-introduction.md
+    title: "Introduction"
+    editability: locked
+    fields: [purpose]
+  - file: clauses/02-use-and-protection.md
+    title: "Use and Protection of Confidential Information"
+    editability: locked
+  - file: clauses/03-exceptions.md
+    title: "Exceptions"
+    editability: locked
+  - file: clauses/04-disclosures-required-by-law.md
+    title: "Disclosures Required by Law"
+    editability: locked
+  - file: clauses/05-term-and-termination.md
+    title: "Term and Termination"
+    editability: locked
+    fields: [effective_date, mnda_term, mnda_term_years, term_of_confidentiality, confidentiality_years]
+  - file: clauses/06-return-or-destruction.md
+    title: "Return or Destruction of Confidential Information"
+    editability: locked
+  - file: clauses/07-proprietary-rights.md
+    title: "Proprietary Rights"
+    editability: locked
+  - file: clauses/08-disclaimer.md
+    title: "Disclaimer"
+    editability: locked
+  - file: clauses/09-governing-law-and-jurisdiction.md
+    title: "Governing Law and Jurisdiction"
+    editability: locked
+    fields: [governing_law_state, jurisdiction_city_county, jurisdiction_state]
+  - file: clauses/10-equitable-relief.md
+    title: "Equitable Relief"
+    editability: locked
+  - file: clauses/11-general.md
+    title: "General"
+    editability: locked
+    fields: [party1_notice, party2_notice, mnda_modifications]
