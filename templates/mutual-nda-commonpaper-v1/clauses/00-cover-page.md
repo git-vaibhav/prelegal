@@ -43,10 +43,10 @@ Governing Law: {{governing_law_state}}
 
 Jurisdiction: {{jurisdiction_city_county}}, {{jurisdiction_state}}
 
+{{#if mnda_modifications}}
 ### MNDA Modifications
 List any modifications to the MNDA
 
-{{#if mnda_modifications}}
 {{mnda_modifications}}
 {{/if}}
 
